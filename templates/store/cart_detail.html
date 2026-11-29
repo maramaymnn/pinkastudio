@@ -1,0 +1,53 @@
+<!-- templates/store/cart_detail.html -->
+{% extends "base.html" %}
+{% block title %}Your Bag — PinkaStudio{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Your bag</h2>
+    </div>
+
+    {% if items %}
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Piece</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td><a href="{% url 'store:product_detail' item.product.slug %}">{{ item.label }}</a></td>
+              <td>{{ item.unit_price }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.subtotal }}</td>
+              <td>
+                <form method="post" action="{% url 'store:remove_from_cart' item.key %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-link-danger">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="cart-summary">
+        <h3>Total: {{ total }}</h3>
+        <a class="btn-primary" href="{% url 'store:home' %}">Continue shopping</a>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Your bag is empty</h3>
+        <p>Browse the collection to add pieces to your bag.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

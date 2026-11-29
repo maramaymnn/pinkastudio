@@ -1,0 +1,191 @@
+<!-- templates/store/product_detail.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} — PinkaStudio{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/store.css' %}?v=luxury3" />
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container detail-grid">
+    <div class="detail-media-wrap">
+      {% if color_gallery %}
+        <img
+          id="main-product-img"
+          class="detail-image"
+          src="{{ color_gallery.0 }}"
+          data-fallback-src="{% if product.image %}{{ product.image.url }}{% else %}{{ color_gallery.0 }}{% endif %}"
+          alt="{{ product.name }}"
+        />
+      {% elif product.image %}
+        <img
+          id="main-product-img"
+          class="detail-image"
+          src="{{ product.image.url }}"
+          data-fallback-src="{{ product.image.url }}"
+          alt="{{ product.name }}"
+        />
+      {% endif %}
+
+      <div id="color-gallery-grid" class="gallery-grid">
+        {% for img_url in color_gallery %}
+          <img
+            class="gallery-thumb {% if forloop.first %}is-active{% endif %}"
+            src="{{ img_url }}"
+            alt="{{ product.name }}"
+            data-img-url="{{ img_url }}"
+          />
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="detail-info">
+      <span class="detail-kicker">PinkaStudio Edit</span>
+      <h1>{{ product.name }}</h1>
+      <div class="detail-price">{{ product.price }}</div>
+
+      {% if product.subtitle %}
+        <p class="detail-subtitle-luxury">{{ product.subtitle }}</p>
+      {% endif %}
+      <p class="detail-desc">{{ product.description }}</p>
+
+      {% if colors %}
+        <div id="color-picker" style="margin-bottom: 20px;">
+          <span class="picker-label">Color</span>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            {% for c in colors %}
+              <button
+                type="button"
+                class="color-btn {% if selected_color and c.id == selected_color.id %}btn-primary{% else %}btn-link-danger{% endif %}"
+                data-color-id="{{ c.id }}"
+              >
+                {{ c.name }}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'store:add_to_cart' product.id %}">
+        {% csrf_token %}
+        <input type="hidden" id="selected_color_id" name="color_id" value="{{ selected_color.id|default:'' }}" />
+
+        {% if available_sizes %}
+          <div style="margin-bottom: 18px;">
+            <label for="size_stock_id" class="picker-label">Size</label>
+            <select id="size_stock_id" name="size_stock_id" class="qty-input" style="width: auto; min-width: 190px;">
+              {% for s in available_sizes %}
+                <option value="{{ s.id }}">{{ s.size }} ({{ s.stock_quantity }} left)</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% elif size_choices %}
+          <div style="margin-bottom: 18px;">
+            <label for="size" class="picker-label">Size</label>
+            <select id="size" name="size" class="qty-input" style="width: auto; min-width: 190px;">
+              {% for code, label in size_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        {% if product.in_stock %}
+          <div style="margin-top: 8px;">
+            <label for="quantity" class="picker-label">Quantity</label>
+            <input id="quantity" class="qty-input" type="number" name="quantity" value="1" min="1" />
+            <button type="submit" class="btn-primary">Add to bag</button>
+          </div>
+        {% else %}
+          <p class="stock-status">Out of stock</p>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</section>
+
+{{ color_images_json|json_script:"color-images-data" }}
+<script>
+  (function () {
+    function readColorImages() {
+      const el = document.getElementById("color-images-data");
+      if (!el) return {};
+      try {
+        const raw = JSON.parse(el.textContent);
+        return typeof raw === "string" ? JSON.parse(raw) : raw;
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function setMainImage(url) {
+      const mainImg = document.getElementById("main-product-img");
+      if (!mainImg || !url) return;
+      mainImg.src = url;
+      document.querySelectorAll(".gallery-thumb").forEach((thumb) => {
+        thumb.classList.toggle("is-active", (thumb.dataset.imgUrl || thumb.src) === url);
+      });
+    }
+
+    function bindThumbnails() {
+      document.querySelectorAll(".gallery-thumb").forEach((thumb) => {
+        thumb.onclick = function () {
+          setMainImage(thumb.dataset.imgUrl || thumb.src);
+        };
+      });
+    }
+
+    function applyColorSelection(btn) {
+      const colorId = String(btn.getAttribute("data-color-id") || "");
+      const hiddenInput = document.getElementById("selected_color_id");
+      const mainImg = document.getElementById("main-product-img");
+      const grid = document.getElementById("color-gallery-grid");
+      const colorMap = readColorImages();
+
+      if (hiddenInput) {
+        hiddenInput.value = colorId;
+      }
+
+      document.querySelectorAll(".color-btn").forEach((b) => {
+        b.classList.remove("btn-primary");
+        b.classList.add("btn-link-danger");
+      });
+      btn.classList.remove("btn-link-danger");
+      btn.classList.add("btn-primary");
+
+      const imgs = Array.isArray(colorMap[colorId]) ? colorMap[colorId].filter(Boolean) : [];
+      const fallbackSrc = mainImg ? mainImg.dataset.fallbackSrc : "";
+      const targetSrc = imgs[0] || fallbackSrc;
+
+      if (targetSrc) {
+        setMainImage(targetSrc);
+      }
+
+      if (grid) {
+        const listToRender = imgs.length ? imgs : (targetSrc ? [targetSrc] : []);
+        const altText = mainImg ? mainImg.alt : "";
+        grid.innerHTML = listToRender
+          .map(
+            (url, idx) =>
+              `<img class="gallery-thumb ${idx === 0 ? "is-active" : ""}" src="${url}" alt="${altText}" data-img-url="${url}" />`
+          )
+          .join("");
+        bindThumbnails();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".color-btn").forEach((btn) => {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          applyColorSelection(btn);
+        });
+      });
+      bindThumbnails();
+    });
+  })();
+</script>
+{% endblock %}

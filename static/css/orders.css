@@ -1,0 +1,75 @@
+/* static/css/orders.css */
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.checkout-panel,
+.order-summary-card,
+.order-success-box {
+  background: var(--surface-card);
+  border: 1px solid var(--border-silk);
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: var(--ink-berry);
+}
+
+.form-control {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border-silk);
+  border-radius: 12px;
+  background: var(--bg-pearl);
+  color: var(--ink-berry);
+  font-family: inherit;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-silk);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: var(--bg-pearl);
+  cursor: pointer;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-silk);
+  color: var(--muted-plum);
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 16px;
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--accent-crimson);
+}
+
+@media (max-width: 820px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}

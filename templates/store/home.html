@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}PinkaStudio — Luxury Collection{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/store.css' %}" />
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">PinkaStudio Atelier</span>
+    <h1>Chosen by those who know the difference</h1>
+    <p class="hero-copy">
+      Tailored coats, patterned sets, and rich everyday layers crafted for quiet confidence across every season.
+    </p>
+    <a class="btn-primary" href="#collection">Shop collection</a>
+  </div>
+</section>
+
+<section id="collection" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Current pieces</h2>
+      <span class="collection-count">{{ products|length }} pieces</span>
+    </div>
+
+    {% if products %}
+      <div class="products-grid">
+        {% for product in products %}
+          <article class="product-card">
+            <a class="product-media-link" href="{% url 'store:product_detail' product.slug %}">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+              {% endif %}
+            </a>
+            <div class="product-body">
+              <div class="product-meta">
+                <a class="product-title" href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a>
+                <span class="product-price">{{ product.price }}</span>
+              </div>
+              {% if product.subtitle %}
+                <p class="product-subtitle">{{ product.subtitle }}</p>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No pieces available yet</h3>
+        <p>New pieces will arrive shortly in the collection.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

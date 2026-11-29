@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order Confirmed — PinkaStudio{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/orders.css' %}" />
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="order-success-box">
+      <h1>Thank you for your order</h1>
+      <p class="detail-desc">Your order has been received and is being prepared by PinkaStudio.</p>
+
+      {% if order %}
+        <div class="summary-row">
+          <span>Order number</span>
+          <span>#{{ order.id }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Customer</span>
+          <span>{{ order.full_name }}</span>
+        </div>
+        <div class="summary-total">
+          <span>Total paid / due</span>
+          <span>{{ order.total }}</span>
+        </div>
+      {% endif %}
+
+      <div style="margin-top: 24px;">
+        <a class="btn-primary" href="{% url 'store:home' %}">Continue shopping</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
